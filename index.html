@@ -4,38 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>喬教練</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="喬教練">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
-  html, body { margin: 0; height: 100%; background: #fff; }
-  body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
-  iframe { border: 0; width: 100%; height: 100%; display: block; }
-  .msg { font: 17px/1.6 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; text-align: center; padding: 60px 24px; color: #333; }
-  .msg img { width: 96px; height: 96px; border-radius: 22px; display: block; margin: 0 auto 16px; }
+  html, body { margin: 0; background: #f4f4f4; }
+  body { font: 17px/1.6 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: #222; padding: calc(env(safe-area-inset-top) + 40px) 22px 40px; }
+  .box { max-width: 420px; margin: 0 auto; text-align: center; }
+  .box img { width: 108px; height: 108px; border-radius: 24px; display: block; margin: 0 auto 14px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+  h1 { font-size: 24px; margin: 0 0 18px; }
+  .card { background: #fff; border-radius: 18px; padding: 16px 18px; text-align: left; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .card b { display: block; margin-bottom: 6px; }
+  ol { margin: 0; padding-left: 22px; }
+  .go { display: block; width: 100%; box-sizing: border-box; background: #111; color: #fff; border: 0; border-radius: 16px; padding: 16px; font-size: 18px; font-weight: 700; text-decoration: none; margin-top: 6px; }
+  .mini { font-size: 13px; color: #777; margin-top: 12px; }
 </style>
 </head>
 <body>
+<div class="box" id="box"></div>
 <script>
   // 喬教練入口頁：這裡沒有任何學生資料或專屬碼，連結裡的碼只會原封不動交給 Google Apps Script。
   (function () {
+    var box = document.getElementById('box');
     var q = new URLSearchParams(location.search);
     var d = q.get('d') || '', k = q.get('k') || '', s = q.get('s') || '';
     var ok = /^[A-Za-z0-9_-]{20,}$/.test(d) && (/^[A-Za-z0-9]+$/.test(k) || /^[A-Za-z0-9]+$/.test(s));
     if (!ok) {
-      document.body.innerHTML = '<div class="msg"><img src="apple-touch-icon.png" alt="">請用教練給你的專屬連結打開喔 🙏</div>';
+      box.innerHTML = '<img src="apple-touch-icon.png" alt=""><h1>喬教練</h1><div class="card">請用教練給你的專屬連結打開喔 🙏</div>';
       return;
     }
-    var src = 'https://script.google.com/macros/s/' + d + '/exec?' + (k ? 'k=' + encodeURIComponent(k) : 's=' + encodeURIComponent(s));
-    var f = document.createElement('iframe');
-    f.src = src;
-    f.title = '喬教練';
-    f.setAttribute('allow', 'clipboard-write; clipboard-read');
-    document.body.appendChild(f);
+    var app = 'https://script.google.com/macros/s/' + d + '/exec?' + (k ? 'k=' + encodeURIComponent(k) : 's=' + encodeURIComponent(s));
+    var fromHome = q.get('app') === '1' || window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (fromHome) { location.replace(app); return; }
+    // 在瀏覽器打開：先把網址加上 app=1，之後「加入主畫面」的圖示點開就會直接進 app
+    try { q.set('app', '1'); history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (e) {}
+    box.innerHTML =
+      '<img src="apple-touch-icon.png" alt=""><h1>喬教練</h1>' +
+      '<div class="card"><b>📱 加到手機主畫面（建議）</b><ol>' +
+      '<li>按瀏覽器的「分享」按鈕 <span aria-hidden="true">⬆️</span></li>' +
+      '<li>選「加入主畫面」</li>' +
+      '<li>之後從主畫面的頭像打開就好</li></ol></div>' +
+      '<a class="go" href="' + app.replace(/"/g, '&quot;') + '">直接打開 →</a>' +
+      '<div class="mini">這是你的專屬連結，請不要轉傳給別人</div>';
   })();
 </script>
 </body>
