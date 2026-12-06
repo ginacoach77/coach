@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>喬教練</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="喬教練">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  .msg { font: 17px/1.6 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; text-align: center; padding: 60px 24px; color: #333; }
+  .msg img { width: 96px; height: 96px; border-radius: 22px; display: block; margin: 0 auto 16px; }
+</style>
+</head>
+<body>
+<script>
+  // 喬教練入口頁：這裡沒有任何學生資料或專屬碼，連結裡的碼只會原封不動交給 Google Apps Script。
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var d = q.get('d') || '', k = q.get('k') || '', s = q.get('s') || '';
+    var ok = /^[A-Za-z0-9_-]{20,}$/.test(d) && (/^[A-Za-z0-9]+$/.test(k) || /^[A-Za-z0-9]+$/.test(s));
+    if (!ok) {
+      document.body.innerHTML = '<div class="msg"><img src="apple-touch-icon.png" alt="">請用教練給你的專屬連結打開喔 🙏</div>';
+      return;
+    }
+    var src = 'https://script.google.com/macros/s/' + d + '/exec?' + (k ? 'k=' + encodeURIComponent(k) : 's=' + encodeURIComponent(s));
+    var f = document.createElement('iframe');
+    f.src = src;
+    f.title = '喬教練';
+    f.setAttribute('allow', 'clipboard-write; clipboard-read');
+    document.body.appendChild(f);
+  })();
+</script>
+</body>
+</html>
