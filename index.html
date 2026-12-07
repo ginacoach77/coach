@@ -6,6 +6,8 @@
 <title>喬教練</title>
 <meta name="apple-mobile-web-app-title" content="喬教練">
 <meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
@@ -19,6 +21,10 @@
   ol { margin: 0; padding-left: 22px; }
   .go { display: block; width: 100%; box-sizing: border-box; background: #111; color: #fff; border: 0; border-radius: 16px; padding: 16px; font-size: 18px; font-weight: 700; text-decoration: none; margin-top: 6px; }
   .mini { font-size: 13px; color: #777; margin-top: 12px; }
+  .load { text-align: center; padding-top: 18vh; }
+  .load img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 4px 14px rgba(0,0,0,.12); animation: pulse 1.2s ease-in-out infinite; }
+  .load p { color: #666; font-size: 15px; margin-top: 16px; }
+  @keyframes pulse { 50% { transform: scale(.94); opacity: .75; } }
 </style>
 </head>
 <body>
@@ -37,7 +43,10 @@
     var app = 'https://script.google.com/macros/s/' + d + '/exec?' + (k ? 'k=' + encodeURIComponent(k) : 's=' + encodeURIComponent(s));
     var fromHome = q.get('app') === '1' || window.navigator.standalone === true ||
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-    if (fromHome) { location.replace(app); return; }
+    if (fromHome) { box.innerHTML = '<div class="load"><img src="apple-touch-icon.png" alt=""><p>喬教練 載入中…</p></div>';
+      // 先讓畫面畫出來再跳轉，不然 iPhone 會直接跳、看不到載入畫面
+      requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(function () { location.replace(app); }, 30); }); });
+      return; }
     // 在瀏覽器打開：先把網址加上 app=1，之後「加入主畫面」的圖示點開就會直接進 app
     try { q.set('app', '1'); history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (e) {}
     box.innerHTML =
